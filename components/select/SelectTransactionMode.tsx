@@ -5,18 +5,16 @@ import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, 
 
 interface PaymentMethodOption {
     readonly value: keyof typeof PaymentMethodEnum
-    readonly label: string
+    readonly label: (typeof PaymentMethodEnum)[keyof typeof PaymentMethodEnum]
     readonly color?: string;
     readonly isFixed?: boolean;
     readonly isDisabled?: boolean;
 }
 
-const paymentMethodOptions: readonly PaymentMethodOption[] = [
-    { value: "cash", label: "Cash" },
-    { value: "debitcard", label: "Debit Card" },
-    { value: "creditcard", label: "Credit Card" },
-    { value: "upi", label: "UPI" }
-]
+const paymentMethodOptions: readonly PaymentMethodOption[] = Object.keys(PaymentMethodEnum).map(paymentMethod => {
+    const key = paymentMethod as keyof typeof PaymentMethodEnum
+    return { value: key, label: PaymentMethodEnum[key] }
+})
 
 interface SelectTransactionModeProps {
     name?: string;
@@ -35,8 +33,7 @@ const SelectTransactionMode = (props: SelectTransactionModeProps) => {
             disabled={props.disabled ?? false}
             defaultValue={paymentMethodOptions.find((option: PaymentMethodOption) => option.value === props.defaultValue)}
             items={props.items ?? paymentMethodOptions}
-            required={props.required ?? true}
-            itemToStringLabel={(paymentMethod: PaymentMethodOption) => paymentMethod.label}>
+            required={props.required ?? true}>
             <ComboboxInput placeholder="Select Payment Method" />
             <ComboboxContent>
                 <ComboboxEmpty>No payment methods found</ComboboxEmpty>

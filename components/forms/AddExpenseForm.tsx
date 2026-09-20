@@ -23,7 +23,7 @@ const AddExpenseForm = () => {
             transactionMode: PaymentMethodEnum.cash,
             tags: [],
             transactionDate: new Date(),
-            receiver: ""
+            counterparty: ""
         }
     }
 
@@ -46,14 +46,14 @@ const AddExpenseForm = () => {
                 <FieldGroup>
                     <div className="gap-8 grid sm:grid-cols-2 w-full">
                         <Field>
-                            <FieldLabel htmlFor="transactionTitle">Name</FieldLabel>
-                            <Input id="transactionTitle" name="transactionTitle" type="transactionTitle" required />
-                            <FieldError>{state.properties?.transactionTitle?.errors?.[0]}</FieldError>
-                        </Field>
-                        <Field>
                             <FieldLabel htmlFor="amount">Amount</FieldLabel>
                             <Input className="no-spinner" type="number" name="amount" id="amount" min={1} required />
                             <FieldError>{state.properties?.amount?.errors?.[0]}</FieldError>
+                        </Field>
+                        <Field>
+                            <FieldLabel htmlFor="transactionTitle">Description</FieldLabel>
+                            <Input id="transactionTitle" name="transactionTitle" type="transactionTitle" required />
+                            <FieldError>{state.properties?.transactionTitle?.errors?.[0]}</FieldError>
                         </Field>
                         <Field>
                             <FieldLabel htmlFor="transactionDate">Date</FieldLabel>
@@ -72,9 +72,9 @@ const AddExpenseForm = () => {
                             <FieldError>{state.properties?.tags?.errors?.[0]}</FieldError>
                         </Field>
                         <Field>
-                            <FieldLabel htmlFor="receiver">Recipient</FieldLabel>
-                            <Input type="text" name="receiver" id="receiver" placeholder="Enter recipient name" />
-                            <FieldError>{state.properties?.receiver?.errors?.[0]}</FieldError>
+                            <FieldLabel htmlFor="counterparty">Recipient</FieldLabel>
+                            <Input type="text" name="counterparty" id="counterparty" placeholder="Enter recipient name" />
+                            <FieldError>{state.properties?.counterparty?.errors?.[0]}</FieldError>
                         </Field>
                     </div>
                     <Field orientation="horizontal" className="flex justify-center items-center mt-4">

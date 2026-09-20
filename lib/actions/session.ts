@@ -1,7 +1,6 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 
 const secretKey = process.env.SESSION_SECRET!;
 const encodedKey = new TextEncoder().encode(secretKey);
@@ -47,17 +46,4 @@ export const decryptJWT = async (session: string) => {
     } catch (err) {
         console.error("Failed to verify session\n", err)
     }
-}
-
-/**
- * Get username from the given session cookie
- * @returns Username | `undefined`
- */
-// export const getSessionUsername = async (cookieStore: CookieStore) => {
-export const getSessionUsername = async (cookieStore: ReadonlyRequestCookies) => {
-    // const cookieStore = await cookies()
-    const cookie = cookieStore.get("session");
-    if (!cookie) return
-    const username = (await decryptJWT(cookie.value))?.username;
-    return username
 }

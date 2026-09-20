@@ -9,7 +9,7 @@ export interface ITransaction extends Document {
     transactionDate: Date;
     transactionMode: PaymentMethodEnum;
     tags?: Array<string>;
-    receiver?: string
+    counterparty?: string
 }
 
 const transactionSchema = new mongoose.Schema<ITransaction>(
@@ -31,7 +31,7 @@ const transactionSchema = new mongoose.Schema<ITransaction>(
         },
         transactionType: {
             type: String,
-            enum: Object.values(TransactionTypeEnum),
+            enum: Object.keys(TransactionTypeEnum),
             required: [true, "Transaction type is required"],
         },
         transactionDate: {
@@ -40,7 +40,7 @@ const transactionSchema = new mongoose.Schema<ITransaction>(
         },
         transactionMode: {
             type: String,
-            enum: Object.values(PaymentMethodEnum),
+            enum: Object.keys(PaymentMethodEnum),
             required: [true, "Transaction mode is required"]
         },
         tags: {
@@ -57,6 +57,9 @@ const transactionSchema = new mongoose.Schema<ITransaction>(
                     message: "Each tag must be at most 30 characters",
                 },
             ],
+        },
+        counterparty: {
+            type: String
         }
     },
     { timestamps: true },

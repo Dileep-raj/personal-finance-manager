@@ -1,9 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import { CommonResponse, PaymentMethodEnum, TransactionTypeEnum } from "@/lib/types";
-import { cookies } from "next/headers";
-import { getSessionUsername } from "@/lib/actions/session";
+import { CommonResponse, PaymentMethodEnum } from "@/lib/types";
+import { getSessionUsername } from "@/lib/actions/session_check";
 import { getUserByUsername } from "@/lib/actions/user";
 import Transaction from "@/lib/mongodb/models/transaction.model";
 
@@ -12,11 +11,11 @@ const transactionPayloadSchema = z.object({
         .gt(0, { error: "Amount must be greater than 0" })
         .lt(1000000000, { error: "Maximum amount is 1000000000" }),
     transactionTitle: z.string().trim().nonempty({ error: "Invalid title" }),
-    transactionMode: z.enum(PaymentMethodEnum, { error: "Invalid payment method" }),
+    transactionMode: z.enum(Object.keys(PaymentMethodEnum), { error: "Invalid payment method" }),
     transactionDate: z.coerce.date({ error: "Invalid date" }),
     tags: z.string({ error: "Invalid tags" }).toLowerCase().trim().max(20, { error: "Tag must be 20 characters or less" })
         .array().transform(tags => [...new Set(tags.filter(Boolean))]).default([]).optional(),
-    receiver: z.string().optional()
+    counterparty: z.string().optional()
 })
 export type TransactionPayload = z.infer<typeof transactionPayloadSchema>
 
@@ -25,7 +24,7 @@ export interface AddExpenseFormState extends Partial<ReturnType<typeof z.treeify
 }
 
 export const addExpense = async (prevState: AddExpenseFormState, formData: FormData): Promise<AddExpenseFormState> => {
-    const username = await getSessionUsername(await cookies())
+    const username = await getSessionUsername()
     if (!username) return { success: false, error: "Invalid request" }
     const user = await getUserByUsername(username)
     if (!user) return { success: false, error: "Invalid request" }
@@ -36,7 +35,7 @@ export const addExpense = async (prevState: AddExpenseFormState, formData: FormD
         transactionMode: formData.get("transactionMode"),
         transactionDate: formData.get("transactionDate"),
         tags: formData.getAll("tags"),
-        receiver: formData.get("receiver")
+        counterparty: formData.get("counterparty")
     }
 
     const result = transactionPayloadSchema.safeParse(transactionPayload)
@@ -48,7 +47,7 @@ export const addExpense = async (prevState: AddExpenseFormState, formData: FormD
 
     const transaction = new Transaction({
         userId: user._id,
-        transactionType: TransactionTypeEnum.debit,
+        transactionType: "debit",
         ...result.data,
     })
     await transaction.save()
@@ -57,7 +56,7 @@ export const addExpense = async (prevState: AddExpenseFormState, formData: FormD
 }
 
 export const getTransactionsFromLast30Days = async (timezone: string) => {
-    const username = await getSessionUsername(await cookies())
+    const username = await getSessionUsername()
     if (!username) return { success: false, error: "Invalid request" }
     const user = await getUserByUsername(username)
     if (!user) return { success: false, error: "Invalid request" }

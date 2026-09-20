@@ -7,13 +7,15 @@ export interface CommonResponse {
 }
 
 export enum TransactionTypeEnum {
-    debit = "debit",
-    credit = "credit",
+    debit = "Debit",
+    credit = "Credit",
 }
 
 export enum PaymentMethodEnum {
-    cash = "cash",
-    debitcard = "debitcard",
-    creditcard = "creditcard",
-    upi = "upi",
+    cash = "Cash",
+    debitcard = "Debit Card",
+    creditcard = "Credit Card",
+    upi = "UPI",
+    banktransfer = "Bank Transfer",
+    other = "Other",
 }
