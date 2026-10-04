@@ -1,8 +1,7 @@
 import mongoose, { Document, ObjectId } from "mongoose";
 import { PaymentMethodEnum, TransactionTypeEnum } from "@/lib/types";
 
-export interface ITransaction extends Document {
-    userId: ObjectId;
+export interface ITransaction {
     amount: number;
     transactionTitle: string;
     transactionType: keyof typeof TransactionTypeEnum;
@@ -12,7 +11,11 @@ export interface ITransaction extends Document {
     counterparty?: string
 }
 
-const transactionSchema = new mongoose.Schema<ITransaction>(
+export interface TransactionDocument extends ITransaction, Document {
+    userId: ObjectId;
+}
+
+const transactionSchema = new mongoose.Schema<TransactionDocument>(
     {
         userId: {
             type: mongoose.Schema.Types.ObjectId,

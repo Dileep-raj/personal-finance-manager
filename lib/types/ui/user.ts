@@ -1,3 +1,3 @@
-import { UserPayload } from "@/lib/mongodb/models/user.model";
+import { IUser } from "@/lib/mongodb/models/user.model";
 
-export type UserDetails = Pick<UserPayload, "firstname" | "lastname" | "username">
+export type UserDetails = Pick<IUser, "firstname" | "lastname" | "username">

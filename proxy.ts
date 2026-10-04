@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUsername } from "@/lib/actions/session_check";
 
 const publicRoutes = new Set(["/login", "/signup"]);
-const protectedRoutes = new Set(["/expense", "/dashboard"]);
+const protectedRoutes = new Set(["/transactions", "/dashboard"]);
+
 
 const proxy = async (req: NextRequest) => {
     const path = req.nextUrl.pathname;
@@ -19,3 +20,7 @@ const proxy = async (req: NextRequest) => {
 }
 
 export default proxy;
+
+export const config = {
+    matcher: ["/login", "/signup", "/transactions", "/dashboard"]
+}

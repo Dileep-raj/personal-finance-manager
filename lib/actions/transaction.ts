@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { CommonResponse, PaymentMethodEnum } from "@/lib/types";
+import { CommonResponse, PaymentMethodEnum, TransactionTypeEnum } from "@/lib/types";
 import { getSessionUsername } from "@/lib/actions/session_check";
 import { getUserByUsername } from "@/lib/actions/user";
 import Transaction from "@/lib/mongodb/models/transaction.model";
@@ -23,7 +23,7 @@ export interface AddExpenseFormState extends Partial<ReturnType<typeof z.treeify
     data?: TransactionPayload
 }
 
-export const addExpense = async (prevState: AddExpenseFormState, formData: FormData): Promise<AddExpenseFormState> => {
+const handleTransaction = async (prevState: AddExpenseFormState, formData: FormData, transactionType: keyof typeof TransactionTypeEnum): Promise<AddExpenseFormState> => {
     const username = await getSessionUsername()
     if (!username) return { success: false, error: "Invalid request" }
     const user = await getUserByUsername(username)
@@ -47,12 +47,21 @@ export const addExpense = async (prevState: AddExpenseFormState, formData: FormD
 
     const transaction = new Transaction({
         userId: user._id,
-        transactionType: "debit",
+        transactionType,
         ...result.data,
     })
+
     await transaction.save()
 
     return { success: true, data: result.data }
+}
+
+export const addExpense = async (prevState: AddExpenseFormState, formData: FormData): Promise<AddExpenseFormState> => {
+    return handleTransaction(prevState, formData, "debit")
+}
+
+export const addCredit = async (prevState: AddExpenseFormState, formData: FormData): Promise<AddExpenseFormState> => {
+    return handleTransaction(prevState, formData, "credit")
 }
 
 export const getTransactionsFromLast30Days = async (timezone: string) => {

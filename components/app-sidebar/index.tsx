@@ -7,7 +7,7 @@ import { useUser, useUserUpdate } from '@/hooks/use-user-context'
 import { getCurrentUserDetails } from '@/lib/actions'
 import { NavMain } from './navigation/nav-main'
 import { NavMenuGroup } from '@/components/app-sidebar/types/nav-menu'
-import { LayoutDashboardIcon, WalletCardsIcon } from 'lucide-react'
+import { LayoutDashboardIcon, ArrowLeftRightIcon } from 'lucide-react'
 
 const navMenuItems: Array<NavMenuGroup> = [
     {
@@ -16,9 +16,9 @@ const navMenuItems: Array<NavMenuGroup> = [
         icon: <LayoutDashboardIcon />
     },
     {
-        title: 'Expenses',
-        url: '/expense',
-        icon: <WalletCardsIcon />
+        title: 'Transactions',
+        url: '/transactions',
+        icon: <ArrowLeftRightIcon />
     },
 ]
 

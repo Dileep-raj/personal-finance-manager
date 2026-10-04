@@ -1,15 +1,18 @@
-import mongoose, { Document, InferSchemaType } from "mongoose";
+import mongoose, { Document } from "mongoose";
 import bcrypt from "bcryptjs";
 import { usernameRegex } from "@/lib/common/constants";
 
-export interface IUser extends Document {
+export interface IUser {
     username: string;
     password: string;
     firstname: string;
     lastname: string;
+    preferredCurrencySymbol: string;
 }
 
-const userSchema = new mongoose.Schema<IUser>(
+export interface UserDocument extends IUser, Document { }
+
+const userSchema = new mongoose.Schema<UserDocument>(
     {
         username: {
             type: String,
@@ -37,6 +40,10 @@ const userSchema = new mongoose.Schema<IUser>(
             trim: true,
             maxLength: [70, "Last name must not exceed 70 characters"],
             default: null
+        },
+        preferredCurrencySymbol: {
+            type: String,
+            default: "$",
         }
     },
     { timestamps: true },
@@ -54,5 +61,4 @@ userSchema.methods.validPassword = function (password: string) {
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);
 
-export type UserPayload = InferSchemaType<typeof userSchema>
 export default User;
