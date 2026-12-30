@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { getTransactionsFromLast30Days } from "@/lib/actions/transaction"
+import { useRouter } from "next/navigation";
 
 const chartConfig = {
     credit: {
@@ -19,6 +20,7 @@ const chartConfig = {
 
 
 const TransactionsChart = () => {
+    const router = useRouter()
     const [activeChart, setActiveChart] = useState<keyof typeof chartConfig>("debit")
     const [transactionsData, setTransactionsData] = useState<{ credit: number, debit: number, date: string }[]>([])
 
@@ -90,7 +92,14 @@ const TransactionsChart = () => {
                                 />
                             }
                             />
-                            <Bar dataKey={activeChart} fill={`var(--color-${activeChart})`} radius={[6, 6, 2, 2]} />
+                            <Bar
+                                dataKey={activeChart}
+                                fill={`var(--color-${activeChart})`}
+                                radius={[6, 6, 2, 2]}
+                                onClick={(data) => {
+                                    router.push("/transactions")
+                                }}
+                            />
                         </BarChart>
                     </ChartContainer>
                 </CardContent>

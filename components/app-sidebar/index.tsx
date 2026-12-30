@@ -30,7 +30,6 @@ const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
         if (user.username) return
         async function getUser() {
             const userDetails = await getCurrentUserDetails()
-            console.log(userDetails)
             if (userDetails) setUser(userDetails)
         }
         getUser()
