@@ -2,8 +2,7 @@
 
 import { z } from "zod";
 import { CommonResponse, PaymentMethodEnum, TransactionTypeEnum } from "@/lib/types";
-import { getSessionUsername } from "@/lib/actions/session_check";
-import { getUserByUsername } from "@/lib/actions/user";
+import { validateUserSession } from "@/lib/actions/auth";
 import Transaction from "@/lib/mongodb/models/transaction.model";
 
 const transactionPayloadSchema = z.object({
@@ -23,11 +22,11 @@ export interface AddExpenseFormState extends Partial<ReturnType<typeof z.treeify
     data?: TransactionPayload
 }
 
-const handleTransaction = async (prevState: AddExpenseFormState, formData: FormData, transactionType: keyof typeof TransactionTypeEnum): Promise<AddExpenseFormState> => {
-    const username = await getSessionUsername()
-    if (!username) return { success: false, error: "Invalid request" }
-    const user = await getUserByUsername(username)
-    if (!user) return { success: false, error: "Invalid request" }
+const handleTransaction = async (_prevState: AddExpenseFormState, formData: FormData, transactionType: keyof typeof TransactionTypeEnum): Promise<AddExpenseFormState> => {
+    const session = await validateUserSession()
+    if (!session.success) return session
+
+    const user = session.data
 
     const transactionPayload = {
         amount: formData.get("amount"),
@@ -65,10 +64,9 @@ export const addCredit = async (prevState: AddExpenseFormState, formData: FormDa
 }
 
 export const getTransactionsFromLast30Days = async (timezone: string) => {
-    const username = await getSessionUsername()
-    if (!username) return { success: false, error: "Invalid request" }
-    const user = await getUserByUsername(username)
-    if (!user) return { success: false, error: "Invalid request" }
+    const session = await validateUserSession()
+    if (!session.success) return session
+    const user = session.data
 
     const startDate = new Date()
     startDate.setDate(startDate.getDate() - 30)
