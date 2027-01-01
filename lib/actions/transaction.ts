@@ -139,3 +139,37 @@ export const getTransactionsFromLast30Days = async (timezone: string) => {
 
     return { success: true, data: allTransactions }
 }
+
+export const getAllUserTransactions = async (): Promise<
+    | {
+        success: true
+        data: Array<{
+            id: string
+            amount: number
+            transactionType: keyof typeof TransactionTypeEnum
+            transactionDate: string
+            counterparty: string
+        }>
+    }
+    | { success: false; error: string }
+> => {
+    const session = await validateUserSession()
+    if (!session.success) return { success: false, error: session.error ?? "Invalid request" }
+    const user = session.data
+
+    const transactions = await Transaction.find({ userId: user._id })
+        .select({ amount: 1, transactionType: 1, transactionDate: 1, counterparty: 1 })
+        .sort({ transactionDate: -1 })
+        .lean()
+
+    return {
+        success: true,
+        data: transactions.map(transaction => ({
+            id: transaction._id.toString(),
+            amount: transaction.amount,
+            transactionType: transaction.transactionType,
+            transactionDate: transaction.transactionDate.toISOString(),
+            counterparty: transaction.counterparty ?? ""
+        }))
+    }
+}

@@ -10,6 +10,7 @@ import { Field, FieldContent, FieldLabel, FieldTitle } from "@/components/ui/fie
 import { Separator } from "@/components/ui/separator"
 import AddCreditForm from "@/components/forms/transactions/AddCreditForm"
 import AddExpenseForm from "@/components/forms/transactions/AddExpenseForm"
+import TransactionsTable from "@/components/transactions/TransactionsTable"
 
 const ExpensePage = () => {
     const [transactionType, setTransactionType] = useState<keyof typeof TransactionTypeEnum>("debit")
@@ -59,6 +60,8 @@ const ExpensePage = () => {
                     </div>
                 </DialogContent>
             </Dialog>
+
+            <TransactionsTable />
         </div>
     )
 }
